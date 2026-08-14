@@ -1,0 +1,330 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>待检品管理看板 · 参赛项目介绍 | 苏州思珀利尔</title>
+<style>
+:root{
+  --blue:#0f2a4a; --blue2:#1d4e89; --blue3:#2e6db0;
+  --gold:#c9a227; --gold2:#e6c75a;
+  --bg:#f0f3f7; --ink:#1f2d3d; --muted:#7a8ba3; --line:#e3e9f0;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;}
+a{color:inherit;text-decoration:none;}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(15,42,74,.92);backdrop-filter:blur(8px);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 32px;}
+nav .logo{font-weight:700;letter-spacing:1px;}
+nav .logo span{color:var(--gold2);}
+nav .links{display:flex;gap:22px;font-size:14px;}
+nav .links a{opacity:.85;transition:.2s;}
+nav .links a:hover{opacity:1;color:var(--gold2);}
+@media(max-width:860px){nav .links{display:none;}}
+
+/* hero */
+.hero{position:relative;background:linear-gradient(135deg,#0a1e38 0%,#0f2a4a 45%,#1d4e89 100%);color:#fff;padding:130px 32px 90px;overflow:hidden;}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 75% 20%,rgba(201,162,39,.18),transparent 40%),radial-gradient(circle at 15% 80%,rgba(46,109,176,.35),transparent 45%);}
+.hero .inner{position:relative;max-width:1080px;margin:0 auto;text-align:center;}
+.hero .tagline{display:inline-block;border:1px solid rgba(230,199,90,.6);color:var(--gold2);border-radius:30px;padding:5px 18px;font-size:13px;letter-spacing:2px;margin-bottom:22px;}
+.hero h1{font-size:46px;font-weight:800;letter-spacing:1px;margin-bottom:14px;}
+.hero h1 em{font-style:normal;color:var(--gold2);}
+.hero .sub{font-size:18px;color:#c8d8ec;max-width:760px;margin:0 auto 30px;}
+.hero .btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.btn{display:inline-block;padding:12px 28px;border-radius:8px;font-size:15px;font-weight:600;transition:.25s;cursor:pointer;}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a2c3f;}
+.btn.gold:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(201,162,39,.35);}
+.btn.ghost{border:1px solid rgba(255,255,255,.5);color:#fff;}
+.btn.ghost:hover{background:rgba(255,255,255,.12);transform:translateY(-2px);}
+.hero .stats{display:flex;justify-content:center;gap:44px;margin-top:52px;flex-wrap:wrap;}
+.hero .stats .s{text-align:center;}
+.hero .stats .n{font-size:34px;font-weight:800;color:var(--gold2);}
+.hero .stats .l{font-size:13px;color:#a9c0da;margin-top:2px;}
+
+/* sections */
+section{max-width:1120px;margin:0 auto;padding:70px 32px;}
+.sec-tag{color:var(--blue2);font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;}
+h2.sec-title{font-size:30px;color:var(--blue);margin:6px 0 10px;}
+.sec-desc{color:var(--muted);max-width:760px;margin-bottom:34px;}
+
+/* pain */
+.pain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;}
+.pain-card{background:#fff;border-radius:12px;padding:22px;box-shadow:0 2px 8px rgba(15,42,74,.06);border-top:3px solid #d9534f;transition:.25s;}
+.pain-card:hover{transform:translateY(-4px);box-shadow:0 8px 20px rgba(15,42,74,.12);}
+.pain-card .ic{font-size:26px;margin-bottom:8px;}
+.pain-card h3{font-size:16px;margin-bottom:6px;}
+.pain-card p{font-size:13.5px;color:#5a6b80;}
+.quote{background:linear-gradient(135deg,#0f2a4a,#1d4e89);color:#fff;border-radius:14px;padding:26px 30px;margin-top:26px;position:relative;}
+.quote::before{content:"“";font-size:64px;color:var(--gold2);position:absolute;top:6px;left:18px;opacity:.5;}
+.quote p{font-size:17px;padding-left:30px;}
+.quote .who{color:#a9c0da;font-size:13px;margin-top:10px;padding-left:30px;}
+
+/* flow */
+.flow{display:flex;align-items:stretch;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0 20px;}
+.flow .node{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;text-align:center;font-size:13.5px;min-width:118px;box-shadow:0 2px 6px rgba(15,42,74,.05);}
+.flow .node b{display:block;font-size:14px;margin-bottom:3px;}
+.flow .node.ok{border-color:#2e9e5b;background:#f2faf5;}
+.flow .node.bad{border-color:#d9534f;background:#fdf3f3;}
+.flow .node.wait{border-color:var(--gold);background:#fffbf0;}
+.flow .arrow{display:flex;align-items:center;color:var(--blue3);font-weight:700;font-size:18px;}
+
+/* features */
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;}
+.feat{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(15,42,74,.06);border-left:4px solid var(--blue2);transition:.25s;}
+.feat:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(15,42,74,.12);}
+.feat .ic{font-size:24px;}
+.feat h3{font-size:15.5px;margin:8px 0 6px;color:var(--blue);}
+.feat p{font-size:13px;color:#5a6b80;}
+
+/* mock */
+.mock{background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(15,42,74,.12);overflow:hidden;border:1px solid var(--line);}
+.mock-head{background:linear-gradient(135deg,#0f2a4a,#1d4e89);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;}
+.mock-head .live{background:var(--gold2);color:#1a2c3f;font-size:12px;padding:2px 12px;border-radius:20px;}
+.mock-body{padding:20px;}
+.mock-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:16px;}
+.mstat{background:#f5f8fc;border-left:4px solid var(--blue2);border-radius:8px;padding:10px 12px;}
+.mstat b{font-size:20px;display:block;}
+.mstat span{font-size:11px;color:var(--muted);}
+.mstat.warn{border-left-color:var(--gold);}
+.mstat.red{border-left-color:#d9534f;}
+.mock table{width:100%;border-collapse:collapse;font-size:12.5px;}
+.mock th{background:#f5f7fa;color:#5a6b80;text-align:left;padding:8px;border-bottom:2px solid var(--line);}
+.mock td{padding:8px;border-bottom:1px solid #eef2f6;}
+.mock .tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11.5px;font-weight:600;}
+.tag.arrived{background:#eaf3ff;color:#1d4e89;}
+.tag.inspecting{background:#fff3e0;color:#b26a00;}
+.tag.passed{background:#e8f7ee;color:#1e7a43;}
+.tag.rejected{background:#fdeaea;color:#c0392b;}
+.row-red td{background:#fdf0f0;}
+.demo-note{text-align:center;margin-top:18px;font-size:13px;color:var(--muted);}
+
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;}
+.phase{background:#fff;border-radius:14px;padding:24px;box-shadow:0 2px 8px rgba(15,42,74,.06);position:relative;border-top:4px solid var(--blue2);}
+.phase.step2{border-top-color:var(--gold);}
+.phase.step3{border-top-color:#2e9e5b;}
+.phase .no{font-size:12px;letter-spacing:2px;color:var(--muted);font-weight:700;}
+.phase h3{font-size:18px;color:var(--blue);margin:6px 0 10px;}
+.phase h3 em{font-style:normal;font-size:12px;color:#fff;background:var(--blue2);border-radius:20px;padding:2px 10px;vertical-align:2px;margin-left:6px;}
+.phase.step2 h3 em{background:var(--gold);color:#1a2c3f;}
+.phase.step3 h3 em{background:#2e9e5b;}
+.phase ul{list-style:none;}
+.phase li{font-size:13.5px;color:#5a6b80;padding:5px 0 5px 22px;position:relative;}
+.phase li::before{content:"✓";position:absolute;left:0;color:var(--blue2);font-weight:700;}
+.phase.step2 li::before{color:var(--gold);}
+.phase.step3 li::before{color:#2e9e5b;}
+.phase .key{margin-top:12px;background:#f5f8fc;border-radius:8px;padding:8px 12px;font-size:12.5px;color:var(--blue);font-weight:600;}
+
+/* value */
+.value-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;}
+.value{background:#fff;border-radius:12px;padding:24px 20px;text-align:center;box-shadow:0 2px 8px rgba(15,42,74,.06);}
+.value b{font-size:34px;color:var(--blue);display:block;}
+.value b em{font-style:normal;color:var(--gold);}
+.value span{font-size:13px;color:var(--muted);}
+.value .goal{font-size:11px;color:#a9a9a9;margin-top:4px;}
+
+/* highlights */
+.hl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;}
+.hl{background:linear-gradient(150deg,#0f2a4a,#1d4e89);color:#fff;border-radius:14px;padding:24px;position:relative;overflow:hidden;}
+.hl::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(201,162,39,.2);}
+.hl .ic{font-size:26px;}
+.hl h3{font-size:16px;margin:10px 0 6px;color:var(--gold2);}
+.hl p{font-size:13px;color:#c8d8ec;}
+
+/* footer */
+footer{background:var(--blue);color:#9fb4cf;text-align:center;padding:34px 20px;font-size:13px;}
+footer b{color:#fff;}
+footer .gold{color:var(--gold2);}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.visible{opacity:1;transform:none;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">SUPERIOR <span>·</span> 待检品管理看板</div>
+  <div class="links">
+    <a href="#pain">项目背景</a>
+    <a href="#solution">解决方案</a>
+    <a href="#demo">界面演示</a>
+    <a href="#road">AI路线图</a>
+    <a href="#value">项目价值</a>
+    <a href="#hl">参赛亮点</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <div class="tagline">苏州思珀利尔工业技术有限公司 · AI 大赛参赛项目</div>
+    <h1>待检品管理<em>看板</em></h1>
+    <p class="sub">让每一批到货的检验进度 <b>实时可见</b>、<b>自动预警</b>、<b>数据可溯</b> —— 用"数字化 + AI"打通采购、仓库、质检三方协同。</p>
+    <div class="btns">
+      <a class="btn gold" href="待检品管理看板.html">立即体验看板</a>
+      <a class="btn ghost" href="#solution">查看方案设计</a>
+    </div>
+    <div class="stats">
+      <div class="s"><div class="n">6</div><div class="l">状态全程流转</div></div>
+      <div class="s"><div class="n">48h</div><div class="l">超时自动预警</div></div>
+      <div class="s"><div class="n">3</div><div class="l">部门实时协同</div></div>
+      <div class="s"><div class="n">3</div><div class="l">阶段AI演进</div></div>
+    </div>
+  </div>
+</header>
+
+<section id="pain">
+  <div class="sec-tag">01 · Project Background</div>
+  <h2 class="sec-title reveal">项目背景：来自仓库一线的真实痛点</h2>
+  <p class="sec-desc reveal">项目源于对仓库管理现状的一线调研。公司核心产品 PDC 的原材料品类杂、数量多、批次频繁，检验环节的进度管理存在明显盲区。</p>
+  <div class="pain-grid">
+    <div class="pain-card reveal"><div class="ic">📦</div><h3>没有"待检品库"</h3><p>货到后堆在收货区，没有明确的待检状态记录，谁检了、检到哪一步，全靠人工记忆和口头询问。</p></div>
+    <div class="pain-card reveal"><div class="ic">🔍</div><h3>进度不可实时掌握</h3><p>采购、仓库、质检三方信息不同步：采购催货、仓库等入库、质检忙不过来，问题在"信息黑盒"里发酵。</p></div>
+    <div class="pain-card reveal"><div class="ic">⏰</div><h3>超时无人预警</h3><p>检验积压、缺料风险无法提前发现，往往等生产领料时才发现"货还没检完"。</p></div>
+    <div class="pain-card reveal"><div class="ic">📊</div><h3>数据不沉淀</h3><p>批次合格率、供应商质量表现没有数据支撑，采购考核供应商、优化决策缺乏依据。</p></div>
+  </div>
+  <div class="quote reveal">
+    <p>仓库目前最大的问题是：没有一个待检品库，货到了之后不能实时掌握检验进度。</p>
+    <div class="who">—— 仓库一线调研原声（2026年8月）</div>
+  </div>
+</section>
+
+<section id="solution">
+  <div class="sec-tag">02 · Solution</div>
+  <h2 class="sec-title reveal">解决方案：一张台账，让检验进度"看得见"</h2>
+  <p class="sec-desc reveal">把"到货 → 检验 → 入库"的物理流程，变成一条可追踪的数字链路：货到先入台账，验收通过才能入库。</p>
+
+  <div class="flow reveal">
+    <div class="node wait"><b>📥 到货登记</b>进入待检台账</div>
+    <div class="arrow">→</div>
+    <div class="node"><b>🔬 待检</b>等待质检安排</div>
+    <div class="arrow">→</div>
+    <div class="node"><b>⚙️ 检验中</b>记录检验进度</div>
+    <div class="arrow">→</div>
+    <div class="node ok"><b>✅ 合格待入库</b>验收通过</div>
+    <div class="arrow">→</div>
+    <div class="node ok"><b>📦 已入库</b>方可上架</div>
+    <div class="arrow">→</div>
+    <div class="node bad"><b>⚠️ 不合格处理</b>退货 / 让步 / 报废</div>
+  </div>
+
+  <div class="feat-grid">
+    <div class="feat reveal"><div class="ic">📋</div><h3>待检台账登记</h3><p>送货单号、PO号、供应商、物料、规格、批次、用途一键登记，货到即有据可查。</p></div>
+    <div class="feat reveal"><div class="ic">🔁</div><h3>六态状态流转</h3><p>待检 → 检验中 → 合格待入库 → 已入库；不合格单独进入处理流程，全程留痕。</p></div>
+    <div class="feat reveal"><div class="ic">📈</div><h3>实时统计看板</h3><p>待检数、检验中、今日到货、批次合格率、不合格待处理，一眼掌握全局。</p></div>
+    <div class="feat reveal"><div class="ic">⏱️</div><h3>超时自动预警</h3><p>超过设定时长（默认48h）仍未检验完的记录自动标红，缺料风险提前暴露。</p></div>
+    <div class="feat reveal"><div class="ic">🧪</div><h3>实验料标记</h3><p>用途打标（生产/实验），支撑实验料呆滞治理，减少"只进不出"的库存浪费。</p></div>
+    <div class="feat reveal"><div class="ic">💾</div><h3>数据可导出</h3><p>一键导出CSV，批次合格率沉淀为供应商考核与采购决策的数据资产。</p></div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="sec-tag">03 · Live Demo</div>
+  <h2 class="sec-title reveal">界面演示：检验进度实时看板</h2>
+  <p class="sec-desc reveal">左侧为统计卡片，右侧为待检台账明细；超时记录自动标红，状态随检验进度实时更新。</p>
+  <div class="mock reveal">
+    <div class="mock-head"><span>SUPERIOR 待检品管理看板 · 实时界面</span><span class="live">● 实时</span></div>
+    <div class="mock-body">
+      <div class="mock-stats">
+        <div class="mstat"><b>3</b><span>待检（未开始）</span></div>
+        <div class="mstat"><b>2</b><span>检验中</span></div>
+        <div class="mstat warn"><b>1</b><span>超时预警</span></div>
+        <div class="mstat"><b>5</b><span>今日到货</span></div>
+        <div class="mstat"><b>92%</b><span>批次合格率</span></div>
+        <div class="mstat red"><b>1</b><span>不合格待处理</span></div>
+      </div>
+      <table>
+        <thead><tr><th>到货日期</th><th>供应商</th><th>物料 / 规格</th><th>批次</th><th>用途</th><th>状态</th><th>在检时长</th></tr></thead>
+        <tbody>
+          <tr><td>08-13</td><td>株洲硬质合金</td><td>基体 WC-13Co · Φ13.44×8</td><td>B26081301</td><td>生产</td><td><span class="tag inspecting">检验中</span></td><td>⏱ 5.2h</td></tr>
+          <tr><td>08-12</td><td>厦门钨业</td><td>钴粉 Co≥99.9% · 2.5kg/罐</td><td>Co26081201</td><td>生产</td><td><span class="tag arrived">待检</span></td><td>⏱ 26h</td></tr>
+          <tr class="row-red"><td>08-10</td><td>自贡硬质合金</td><td>基体 WC-6Co · Φ19×13</td><td>B26081006</td><td>实验</td><td><span class="tag arrived">待检</span></td><td><b style="color:#c0392b;">⏱ 82h 超时</b></td></tr>
+          <tr><td>08-11</td><td>章源钨业</td><td>金属片 0.5×40×60</td><td>MP26081102</td><td>生产</td><td><span class="tag rejected">不合格待处理</span></td><td>-</td></tr>
+          <tr><td>08-10</td><td>株洲硬质合金</td><td>基体 WC-13Co · Φ16×13</td><td>B26081002</td><td>生产</td><td><span class="tag passed">合格待入库</span></td><td>-</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="demo-note reveal">👇 点击上方"立即体验看板"即可实际操作完整功能（到货登记、状态流转、筛选导出）</p>
+</section>
+
+<section id="road">
+  <div class="sec-tag">04 · AI Roadmap</div>
+  <h2 class="sec-title reveal">AI 价值与演进路线：先数字化，再智能化</h2>
+  <p class="sec-desc reveal">AI 不是空中楼阁——先让数据"看得见"，再让流程"跑起来"，最终让数据"会思考"。当前项目已完成第一阶段。</p>
+  <div class="road">
+    <div class="phase reveal">
+      <div class="no">PHASE 1</div>
+      <h3>数字化 <em>已完成</em></h3>
+      <ul>
+        <li>到货登记入台账，六态状态流转</li>
+        <li>实时统计看板 + 超时标红预警</li>
+        <li>数据本地沉淀、一键导出CSV</li>
+      </ul>
+      <div class="key">关键词：先让数据"看得见"</div>
+    </div>
+    <div class="phase step2 reveal">
+      <div class="no">PHASE 2</div>
+      <h3>自动化 <em>落地中</em></h3>
+      <ul>
+        <li>迁移飞书多维表格，多人实时协同</li>
+        <li>状态变更自动推送群通知、超时自动催办</li>
+        <li>扫码登记、移动端随时更新</li>
+      </ul>
+      <div class="key">关键词：让流程"跑起来"</div>
+    </div>
+    <div class="phase step3 reveal">
+      <div class="no">PHASE 3</div>
+      <h3>智能化 · AI <em>规划中</em></h3>
+      <ul>
+        <li>OCR 识别送货单，自动建档免录入</li>
+        <li>检验耗时预测，识别检验瓶颈</li>
+        <li>供应商批次合格率自动评分</li>
+        <li>实验料呆滞预警、合金价格择时建议</li>
+      </ul>
+      <div class="key">关键词：让数据"会思考"</div>
+    </div>
+  </div>
+</section>
+
+<section id="value">
+  <div class="sec-tag">05 · Value</div>
+  <h2 class="sec-title reveal">项目价值</h2>
+  <div class="value-grid">
+    <div class="value reveal"><b>100<em>%</em></b><span>检验进度实时可视率</span><div class="goal">从"靠人问"到"一屏看全"</div></div>
+    <div class="value reveal"><b>48<em>h</em></b><span>缺料风险提前预警</span><div class="goal">超时未检自动标红</div></div>
+    <div class="value reveal"><b>大幅<em>↓</em></b><span>三方沟通确认成本</span><div class="goal">状态自动流转取代口头询问</div></div>
+    <div class="value reveal"><b>自动<em>沉淀</em></b><span>供应商质量数据资产</span><div class="goal">批次合格率支撑考核决策</div></div>
+  </div>
+</section>
+
+<section id="hl">
+  <div class="sec-tag">06 · Highlights</div>
+  <h2 class="sec-title reveal">参赛亮点</h2>
+  <div class="hl-grid">
+    <div class="hl reveal"><div class="ic">🎯</div><h3>痛点来自一线</h3><p>问题源于仓库真实调研原声，直击"没有待检品库、进度不可视"的核心矛盾，落地价值清晰。</p></div>
+    <div class="hl reveal"><div class="ic">⚡</div><h3>轻量可落地</h3><p>单文件HTML、零依赖、零成本，双击即用，无需部署即可试点，天然契合中小企业数字化。</p></div>
+    <div class="hl reveal"><div class="ic">🔄</div><h3>可平滑演进</h3><p>从本地看板 → 飞书多维表格 → AI智能分析，三步演进路径明确，不推倒重来。</p></div>
+    <div class="hl reveal"><div class="ic">🧠</div><h3>AI-ready 数据底座</h3><p>先建数据地基，OCR、预测、评分、预警等AI能力随时可叠加，讲的是"能落地的AI"。</p></div>
+  </div>
+</section>
+
+<footer>
+  <div><b>SUPERIOR</b> 待检品管理看板 · 参赛项目</div>
+  <div style="margin-top:6px;">苏州思珀利尔工业技术有限公司 · 采购 / 仓库 / 质检 三方协同 · <span class="gold">让检验进度实时可见</span></div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add('visible'); io.unobserve(en.target); }
+    });
+  }, {threshold:.15});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+});
+</script>
+</body>
+</html>

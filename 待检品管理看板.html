@@ -1,0 +1,339 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>待检品管理看板 | 苏州思珀利尔</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:"Microsoft YaHei","PingFang SC",sans-serif; background:#f0f3f7; color:#1f2d3d; }
+header { background:linear-gradient(135deg,#0f2a4a,#1d4e89); color:#fff; padding:16px 28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+header .brand { font-weight:700; letter-spacing:1px; font-size:18px; }
+header .sub { font-size:12px; opacity:.8; margin-top:3px; }
+.wrap { max-width:1460px; margin:0 auto; padding:20px 28px 40px; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-bottom:20px; }
+.card { background:#fff; border-radius:10px; padding:14px 18px; box-shadow:0 1px 4px rgba(0,0,0,.08); border-left:4px solid #1d4e89; }
+.card.warn { border-left-color:#e6a23c; }
+.card.red { border-left-color:#f56c6c; }
+.card .num { font-size:26px; font-weight:700; }
+.card .label { font-size:12px; color:#7a8ba3; margin-top:4px; }
+.panel { background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,.08); padding:20px; margin-bottom:20px; }
+.panel h2 { font-size:15px; margin-bottom:14px; color:#0f2a4a; border-left:3px solid #c9a227; padding-left:10px; }
+.form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+.field label { display:block; font-size:12px; color:#7a8ba3; margin-bottom:4px; }
+.field input,.field select { width:100%; padding:8px 10px; border:1px solid #d8e0ea; border-radius:6px; font-size:13px; background:#fafbfd; }
+.field input:focus,.field select:focus { outline:none; border-color:#1d4e89; background:#fff; }
+.btn { padding:8px 16px; border:none; border-radius:6px; cursor:pointer; font-size:13px; background:#1d4e89; color:#fff; }
+.btn:hover { opacity:.9; }
+.btn.ghost { background:#eef2f7; color:#1f2d3d; border:1px solid #d8e0ea; }
+.btn.green { background:#2e9e5b; }
+.btn.red { background:#d9534f; }
+.btn.amber { background:#e6a23c; }
+.btn.sm { padding:4px 10px; font-size:12px; border-radius:4px; }
+.toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px; }
+.filters { display:flex; gap:10px; flex-wrap:wrap; align-items:center; font-size:12px; color:#5a6b80; }
+.filters select,.filters input { padding:7px 10px; border:1px solid #d8e0ea; border-radius:6px; font-size:13px; background:#fff; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:13px; background:#fff; }
+th { background:#f5f7fa; color:#5a6b80; font-weight:600; padding:10px 8px; text-align:left; white-space:nowrap; border-bottom:2px solid #e3e9f0; }
+td { padding:9px 8px; border-bottom:1px solid #eef2f6; vertical-align:middle; }
+tr:hover td { background:#f8fafc; }
+.tag { display:inline-block; padding:2px 10px; border-radius:20px; font-size:12px; font-weight:600; white-space:nowrap; }
+.tag.arrived { background:#eaf3ff; color:#1d4e89; }
+.tag.inspecting { background:#fff3e0; color:#b26a00; }
+.tag.passed { background:#e8f7ee; color:#1e7a43; }
+.tag.inbound { background:#e9eef4; color:#5a6b80; }
+.tag.rejected { background:#fdeaea; color:#c0392b; }
+.tag.closed { background:#eef1f4; color:#8a97a8; }
+.tag.exp { background:#fff7e6; color:#b26a00; }
+.tag.prod { background:#eaf3ff; color:#1d4e89; }
+.row-overdue td { background:#fdf0f0; }
+.actions { display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
+.rej-sel { padding:3px 6px; border:1px solid #e3c0c0; border-radius:4px; font-size:12px; }
+.empty { text-align:center; color:#8a97a8; padding:40px 0; }
+.flow-note { font-size:12px; color:#7a8ba3; background:#f7f9fc; border:1px dashed #d8e0ea; border-radius:8px; padding:12px 14px; margin-top:14px; line-height:1.9; }
+footer { text-align:center; color:#8a97a8; font-size:12px; padding:16px; }
+.hidden { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="brand">SUPERIOR 待检品管理看板</div>
+    <div class="sub">苏州思珀利尔工业技术有限公司 · 采购-仓库-质检协同工具</div>
+  </div>
+  <div>
+    <button class="btn ghost" id="demoBtn">载入示例数据</button>
+    <button class="btn ghost" id="clearBtn">清空数据</button>
+    <button class="btn" id="exportBtn">导出CSV</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stats" id="stats"></div>
+
+  <div class="panel">
+    <h2>＋ 到货登记（货到先入"待检台账"）</h2>
+    <form id="addForm" class="form-grid">
+      <div class="field"><label>到货日期</label><input type="date" name="arriveDate" required></div>
+      <div class="field"><label>送货单号 *</label><input name="docNo" required placeholder="如 DH-260813-01"></div>
+      <div class="field"><label>采购订单号 PO</label><input name="poNo" placeholder="如 PO-2608-030"></div>
+      <div class="field"><label>供应商 *</label><input name="supplier" list="supplierList" required placeholder="如 株洲硬质合金"></div>
+      <div class="field"><label>物料名称 *</label><input name="material" required placeholder="如 硬质合金基体(WC-13Co)"></div>
+      <div class="field"><label>规格型号</label><input name="spec" placeholder="如 Φ13.44×8mm"></div>
+      <div class="field"><label>数量 *</label><input type="number" name="qty" min="0" step="any" required></div>
+      <div class="field"><label>单位</label><input name="unit" value="件"></div>
+      <div class="field"><label>批次号</label><input name="batch" placeholder="如 B26081301"></div>
+      <div class="field"><label>用途</label><select name="purpose"><option>生产</option><option>实验</option><option>其他</option></select></div>
+      <div class="field"><label>检验负责人</label><input name="inspector" placeholder="如 韩东奎"></div>
+      <div class="field"><label>检验项目</label><input name="checkItems" placeholder="外观/尺寸/材质/硬度"></div>
+      <div class="field"><label>备注</label><input name="note"></div>
+      <div class="field" style="display:flex; align-items:flex-end;"><button class="btn green" id="submitBtn" style="width:100%;">登记到货 → 进入待检</button></div>
+    </form>
+    <datalist id="supplierList"></datalist>
+  </div>
+
+  <div class="panel">
+    <h2>待检台账</h2>
+    <div class="toolbar">
+      <div class="filters">
+        <select id="filterStatus">
+          <option value="">全部状态</option>
+          <option value="arrived">待检</option><option value="inspecting">检验中</option>
+          <option value="passed">合格待入库</option><option value="inbound">已入库</option>
+          <option value="rejected">不合格待处理</option><option value="closed">已关闭</option>
+        </select>
+        <select id="filterSupplier"><option value="">全部供应商</option></select>
+        <input id="searchInput" placeholder="搜索物料/单号/批次/供应商">
+        <label>超时阈值 <input type="number" id="overdueHours" style="width:64px" value="48"> 小时</label>
+        <button class="btn ghost sm" id="resetFilter">重置</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>到货日期</th><th>送货/PO单号</th><th>供应商</th><th>物料 / 规格</th>
+            <th>数量</th><th>批次</th><th>用途</th><th>检验负责人</th>
+            <th>状态</th><th>在检时长</th><th>不合格处理</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="emptyState">暂无记录。点击上方"登记到货"，货到先入台账，检验完成验收合格后才能确认入库。</div>
+    </div>
+    <div class="flow-note">
+      <b>流程说明：</b>登记到货（待检）→ 开始检验（检验中）→ 检验合格（合格待入库）→ 确认入库（已入库，可上架）；
+      检验不合格（不合格待处理）→ 选择处理方式（退货/让步接收/报废）→ 处理完成关闭。<br>
+      超过设定时长（默认48小时）仍未完成检验的记录会自动红色预警，提醒质检和采购跟进。
+    </div>
+  </div>
+</div>
+
+<footer>数据保存在本机浏览器（localStorage），仅用于内部试用 · 后续可对接 ERP/WMS 实现自动流转</footer>
+
+<script>
+const LS_KEY = 'sipolier_iqc_v1';
+let records = loadRecords();
+let editingId = null;
+
+function loadRecords(){ try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
+function saveRecords(){ localStorage.setItem(LS_KEY, JSON.stringify(records)); }
+
+const STATUS = { arrived:'待检', inspecting:'检验中', passed:'合格待入库', inbound:'已入库', rejected:'不合格待处理', closed:'已关闭' };
+const STATUS_CLS = { arrived:'arrived', inspecting:'inspecting', passed:'passed', inbound:'inbound', rejected:'rejected', closed:'closed' };
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function todayStr(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function overdueHours(){ return Math.max(1, parseInt(document.getElementById('overdueHours').value,10) || 48); }
+function isOverdue(r){ return (r.status==='arrived' || r.status==='inspecting') && (Date.now() - r.arriveTime) / 3600000 > overdueHours(); }
+function elapsedH(r){ return Math.round((Date.now() - r.arriveTime) / 36000) / 10; }
+
+const addForm = document.getElementById('addForm');
+const tbody = document.getElementById('tbody');
+const emptyState = document.getElementById('emptyState');
+
+function renderStats(){
+  const c = { arrived:0, inspecting:0, passed:0, inbound:0, rejected:0, closed:0 };
+  records.forEach(r => { c[r.status] = (c[r.status]||0) + 1; });
+  const overdue = records.filter(isOverdue).length;
+  const today = records.filter(r => r.arriveDate === todayStr()).length;
+  const inspected = c.passed + c.inbound + c.rejected + c.closed;
+  const pass = c.passed + c.inbound;
+  const rate = inspected ? Math.round(pass/inspected*100) : 0;
+  document.getElementById('stats').innerHTML =
+    '<div class="card"><div class="num">'+c.arrived+'</div><div class="label">待检（未开始）</div></div>' +
+    '<div class="card"><div class="num">'+c.inspecting+'</div><div class="label">检验中</div></div>' +
+    '<div class="card warn"><div class="num">'+overdue+'</div><div class="label">超时预警</div></div>' +
+    '<div class="card"><div class="num">'+today+'</div><div class="label">今日到货</div></div>' +
+    '<div class="card red"><div class="num">'+c.rejected+'</div><div class="label">不合格待处理</div></div>' +
+    '<div class="card"><div class="num">'+rate+'%</div><div class="label">批次合格率</div></div>';
+}
+
+function filtered(){
+  const fs = document.getElementById('filterStatus').value;
+  const fp = document.getElementById('filterSupplier').value;
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  return records.filter(r =>
+    (!fs || r.status === fs) &&
+    (!fp || r.supplier === fp) &&
+    (!q || [r.docNo, r.poNo, r.material, r.spec, r.batch, r.supplier].join(' ').toLowerCase().includes(q))
+  );
+}
+
+function rowHtml(r){
+  const cls = isOverdue(r) ? ' class="row-overdue"' : '';
+  const timeTxt = (r.status==='inbound' || r.status==='closed') ? '-' : '⏱ ' + elapsedH(r) + 'h';
+  const purposeTag = r.purpose === '实验'
+    ? '<span class="tag exp">实验</span>'
+    : r.purpose === '生产' ? '<span class="tag prod">生产</span>' : '<span class="tag">' + esc(r.purpose||'-') + '</span>';
+  let actionBtns = '';
+  if (r.status === 'arrived') actionBtns = '<button class="btn sm" data-act="inspecting" data-id="'+r.id+'">开始检验</button>';
+  else if (r.status === 'inspecting') actionBtns = '<button class="btn sm green" data-act="passed" data-id="'+r.id+'">合格</button><button class="btn sm red" data-act="rejected" data-id="'+r.id+'">不合格</button>';
+  else if (r.status === 'passed') actionBtns = '<button class="btn sm green" data-act="inbound" data-id="'+r.id+'">确认入库</button>';
+  else if (r.status === 'rejected') actionBtns = '<select class="rej-sel" data-id="'+r.id+'"><option>退货</option><option>让步接收</option><option>报废</option></select><button class="btn sm amber" data-act="closed" data-id="'+r.id+'">处理完成</button>';
+  const rejectTxt = r.status==='rejected' ? '<span style="color:#c0392b;font-weight:600;">' + esc(r.rejectAction||'待定') + '</span>' : (r.status==='closed' ? esc(r.rejectAction||'-') : '-');
+  return '<tr' + cls + '>' +
+    '<td>' + esc(r.arriveDate) + '</td>' +
+    '<td>' + esc(r.docNo) + (r.poNo ? '<br><span style="color:#8a97a8;font-size:11px;">' + esc(r.poNo) + '</span>' : '') + '</td>' +
+    '<td>' + esc(r.supplier) + '</td>' +
+    '<td><b>' + esc(r.material) + '</b>' + (r.spec ? '<br><span style="color:#8a97a8;font-size:11px;">' + esc(r.spec) + '</span>' : '') + '</td>' +
+    '<td>' + esc(r.qty) + ' ' + esc(r.unit||'') + '</td>' +
+    '<td>' + esc(r.batch||'-') + '</td>' +
+    '<td>' + purposeTag + '</td>' +
+    '<td>' + esc(r.inspector||'-') + '</td>' +
+    '<td><span class="tag ' + STATUS_CLS[r.status] + '">' + STATUS[r.status] + '</span></td>' +
+    '<td>' + timeTxt + '</td>' +
+    '<td>' + rejectTxt + '</td>' +
+    '<td><div class="actions">' + actionBtns + '<button class="btn sm ghost" data-act="edit" data-id="'+r.id+'">编辑</button><button class="btn sm red" data-act="del" data-id="'+r.id+'">删</button></div></td>' +
+    '</tr>';
+}
+
+function render(){
+  renderStats();
+  const list = filtered();
+  const sel = document.getElementById('filterSupplier');
+  const cur = sel.value;
+  const suppliers = Array.from(new Set(records.map(r => r.supplier).filter(Boolean))).sort();
+  sel.innerHTML = '<option value="">全部供应商</option>' + suppliers.map(s => '<option' + (s===cur?' selected':'') + '>' + esc(s) + '</option>').join('');
+  document.getElementById('supplierList').innerHTML = suppliers.map(s => '<option value="' + esc(s) + '"></option>').join('');
+  tbody.innerHTML = list.map(rowHtml).join('');
+  emptyState.classList.toggle('hidden', list.length > 0);
+}
+
+function fillForm(r){
+  addForm.arriveDate.value = r.arriveDate;
+  addForm.docNo.value = r.docNo; addForm.poNo.value = r.poNo || '';
+  addForm.supplier.value = r.supplier; addForm.material.value = r.material;
+  addForm.spec.value = r.spec || ''; addForm.qty.value = r.qty;
+  addForm.unit.value = r.unit || '件'; addForm.batch.value = r.batch || '';
+  addForm.purpose.value = r.purpose || '生产';
+  addForm.inspector.value = r.inspector || ''; addForm.checkItems.value = r.checkItems || '';
+  addForm.note.value = r.note || '';
+  editingId = r.id;
+  document.getElementById('submitBtn').textContent = '保存修改';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+addForm.addEventListener('submit', function(e){
+  e.preventDefault();
+  const f = e.target;
+  const data = {
+    arriveDate: f.arriveDate.value || todayStr(),
+    docNo: f.docNo.value.trim(), poNo: f.poNo.value.trim(),
+    supplier: f.supplier.value.trim(), material: f.material.value.trim(),
+    spec: f.spec.value.trim(), qty: f.qty.value || 0, unit: f.unit.value.trim() || '件',
+    batch: f.batch.value.trim(), purpose: f.purpose.value,
+    inspector: f.inspector.value.trim(), checkItems: f.checkItems.value.trim(), note: f.note.value.trim()
+  };
+  if (!data.docNo || !data.supplier || !data.material || !data.qty) { alert('请至少填写：送货单号、供应商、物料名称、数量'); return; }
+  if (editingId) {
+    const r = records.find(x => x.id === editingId);
+    if (r) Object.assign(r, data);
+    editingId = null;
+    document.getElementById('submitBtn').textContent = '登记到货 → 进入待检';
+  } else {
+    records.unshift({ id: 'r' + Date.now() + Math.floor(Math.random()*1000), ...data, arriveTime: Date.now(), status: 'arrived', rejectAction: '', history: [] });
+  }
+  saveRecords();
+  f.reset(); f.arriveDate.value = todayStr(); f.unit.value = '件';
+  render();
+});
+
+tbody.addEventListener('click', function(e){
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const id = btn.dataset.id, act = btn.dataset.act;
+  const r = records.find(x => x.id === id);
+  if (!r) return;
+  if (act === 'del') {
+    if (confirm('确定删除该条记录？')) { records = records.filter(x => x.id !== id); saveRecords(); render(); }
+    return;
+  }
+  if (act === 'edit') { fillForm(r); return; }
+  if (act === 'inspecting') r.status = 'inspecting';
+  else if (act === 'passed') r.status = 'passed';
+  else if (act === 'inbound') r.status = 'inbound';
+  else if (act === 'rejected') { r.status = 'rejected'; r.rejectAction = '退货'; }
+  else if (act === 'closed') {
+    const sel = document.querySelector('.rej-sel[data-id="' + id + '"]');
+    r.rejectAction = sel ? sel.value : (r.rejectAction || '退货');
+    r.status = 'closed';
+  }
+  r.history = r.history || [];
+  r.history.push({ t: Date.now(), s: r.status });
+  saveRecords();
+  render();
+});
+
+tbody.addEventListener('change', function(e){
+  const sel = e.target.closest('.rej-sel');
+  if (!sel) return;
+  const r = records.find(x => x.id === sel.dataset.id);
+  if (r) { r.rejectAction = sel.value; saveRecords(); }
+});
+
+document.getElementById('resetFilter').addEventListener('click', function(){
+  document.getElementById('filterStatus').value = '';
+  document.getElementById('filterSupplier').value = '';
+  document.getElementById('searchInput').value = '';
+  render();
+});
+
+document.getElementById('exportBtn').addEventListener('click', function(){
+  const head = ['到货日期','送货单号','采购订单号','供应商','物料名称','规格型号','数量','单位','批次号','用途','检验负责人','检验项目','状态','处理方式','备注'];
+  const lines = records.map(r => [r.arriveDate, r.docNo, r.poNo, r.supplier, r.material, r.spec, r.qty, r.unit, r.batch, r.purpose, r.inspector, r.checkItems, STATUS[r.status], r.rejectAction||'', r.note].map(v => '"' + String(v==null?'':v).replace(/"/g,'""') + '"').join(','));
+  const csv = '\ufeff' + head.join(',') + '\n' + lines.join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = '待检品台账_' + todayStr() + '.csv';
+  a.click();
+});
+
+document.getElementById('demoBtn').addEventListener('click', function(){
+  if (records.length && !confirm('载入示例数据将覆盖当前记录，继续？')) return;
+  const now = Date.now();
+  records = [
+    { id:'d1', arriveDate:'2026-08-11', arriveTime: now-58*3600000, docNo:'DH-260811-01', poNo:'PO-2608-021', supplier:'株洲硬质合金集团有限公司', material:'硬质合金基体(WC-13Co)', spec:'Φ13.44×8mm', qty:1200, unit:'件', batch:'B26081101', purpose:'生产', inspector:'韩东奎', checkItems:'外观/尺寸/硬度', note:'', status:'inspecting', rejectAction:'', history:[] },
+    { id:'d2', arriveDate:'2026-08-12', arriveTime: now-50*3600000, docNo:'DH-260812-03', poNo:'PO-2608-015', supplier:'厦门钨业股份有限公司', material:'钴粉(Co≥99.9%)', spec:'2.5kg/罐', qty:50, unit:'罐', batch:'Co2026081201', purpose:'生产', inspector:'韩东奎', checkItems:'纯度/粒度/氧化', note:'', status:'arrived', rejectAction:'', history:[] },
+    { id:'d3', arriveDate:'2026-08-10', arriveTime: now-82*3600000, docNo:'DH-260810-06', poNo:'PO-2608-009', supplier:'自贡硬质合金有限责任公司', material:'硬质合金基体(WC-6Co)', spec:'Φ19×13mm', qty:200, unit:'件', batch:'B26081006', purpose:'实验', inspector:'韩东奎', checkItems:'外观/尺寸', note:'技术部实验料', status:'passed', rejectAction:'', history:[] },
+    { id:'d4', arriveDate:'2026-08-13', arriveTime: now-6*3600000, docNo:'DH-260813-02', poNo:'PO-2608-030', supplier:'章源钨业', material:'金属片', spec:'0.5×40×60mm', qty:500, unit:'件', batch:'MP26081302', purpose:'生产', inspector:'韩东奎', checkItems:'厚度/平面度/材质', note:'壁厚超差', status:'rejected', rejectAction:'退货', history:[] }
+  ];
+  saveRecords(); render();
+});
+
+document.getElementById('clearBtn').addEventListener('click', function(){
+  if (!records.length) return;
+  if (confirm('确定清空全部记录？')) { records = []; saveRecords(); render(); }
+});
+
+document.getElementById('filterStatus').addEventListener('change', render);
+document.getElementById('filterSupplier').addEventListener('change', render);
+document.getElementById('searchInput').addEventListener('input', render);
+document.getElementById('overdueHours').addEventListener('change', render);
+
+addForm.arriveDate.value = todayStr();
+render();
+</script>
+</body>
+</html>
