@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的个人网页</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 100%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+  .container { max-width: 900px; margin: 0 auto; padding: 3rem 1.5rem; }
+  header.hero { text-align: center; padding: 3rem 0 2rem; }
+  .avatar {
+    width: 110px; height: 110px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 3rem; color: #0f172a; font-weight: 700;
+    box-shadow: 0 0 0 6px rgba(56,189,248,.15), 0 12px 40px rgba(56,189,248,.35);
+  }
+  h1 { margin-top: 1.2rem; font-size: 2.4rem; }
+  .tagline { color: var(--accent); font-size: 1.1rem; margin-top: .4rem; }
+  .intro { color: var(--muted); max-width: 620px; margin: 1.2rem auto 0; }
+  section { margin-top: 3rem; }
+  h2 {
+    font-size: 1.3rem; margin-bottom: 1.2rem;
+    display: flex; align-items: center; gap: .5rem;
+  }
+  h2::before { content: ""; width: 5px; height: 22px; border-radius: 3px;
+    background: linear-gradient(180deg, var(--accent), var(--accent2)); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+  .card {
+    background: var(--card); border: 1px solid rgba(148,163,184,.15);
+    border-radius: 14px; padding: 1.3rem 1.4rem;
+    transition: transform .2s ease, border-color .2s ease;
+  }
+  .card:hover { transform: translateY(-4px); border-color: rgba(56,189,248,.5); }
+  .card h3 { font-size: 1.05rem; color: var(--accent); margin-bottom: .4rem; }
+  .card p { color: var(--muted); font-size: .95rem; }
+  .tags { margin-top: .8rem; display: flex; flex-wrap: wrap; gap: .4rem; }
+  .tag {
+    font-size: .78rem; padding: .18rem .6rem; border-radius: 999px;
+    background: rgba(56,189,248,.12); color: var(--accent);
+    border: 1px solid rgba(56,189,248,.25);
+  }
+  .links { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-top: 2rem; }
+  .btn {
+    display: inline-block; padding: .7rem 1.6rem; border-radius: 999px;
+    text-decoration: none; font-weight: 600; transition: opacity .2s, transform .2s;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #0f172a; }
+  .btn-ghost { border: 1px solid rgba(148,163,184,.4); color: var(--text); }
+  .btn:hover { opacity: .85; transform: translateY(-2px); }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid rgba(148,163,184,.15); }
+  #clock { font-variant-numeric: tabular-nums; color: var(--accent); letter-spacing: .05em; }
+  @media (max-width: 480px) { h1 { font-size: 1.8rem; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="hero">
+    <div class="avatar">嗨</div>
+    <h1>你好，欢迎来到我的网页</h1>
+    <p class="tagline">由 GitHub Pages 托管 · 时刻在线</p>
+    <p class="intro">这是我的第一个 GitHub 网页。它托管在 GitHub 上，通过 GitHub Pages 免费发布，任何设备都可以直接访问。现在是 <span id="clock"></span>。</p>
+  </header>
+
+  <section>
+    <h2>关于我</h2>
+    <div class="card">
+      <p>我是一名网页爱好者，正在学习用 GitHub 创建和发布网站。这个页面是我学习旅程中的第一步 —— 用最朴素的 HTML + CSS，做出一个干净、好看、能放在互联网上的页面。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>我关心的方向</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>前端基础</h3>
+        <p>从 HTML、CSS 开始，一点点搭建自己的网页。</p>
+        <div class="tags"><span class="tag">HTML</span><span class="tag">CSS</span></div>
+      </div>
+      <div class="card">
+        <h3>Git 与 GitHub</h3>
+        <p>用版本管理记录每一步，把作品发布到互联网。</p>
+        <div class="tags"><span class="tag">Git</span><span class="tag">GitHub</span></div>
+      </div>
+      <div class="card">
+        <h3>JavaScript</h3>
+        <p>让页面活起来，加入交互和动态效果。</p>
+        <div class="tags"><span class="tag">JavaScript</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="links">
+    <a class="btn btn-primary" href="https://github.com" target="_blank" rel="noopener">前往 GitHub</a>
+    <a class="btn btn-ghost" href="mailto:example@example.com">联系我</a>
+  </div>
+
+  <footer>© 2026 · 由 GitHub Pages 强力驱动</footer>
+</div>
+<script>
+  function updateClock() {
+    const now = new Date();
+    document.getElementById("clock").textContent =
+      now.toLocaleString("zh-CN", { hour12: false });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
